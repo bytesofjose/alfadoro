@@ -1,0 +1,10 @@
+[Unit]
+Description=alfadoro pomodoro API
+After=network.target
+
+[Service]
+ExecStart=%h/projects/alfadoro/.venv/bin/alfadoro serve
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

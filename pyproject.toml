@@ -1,0 +1,25 @@
+[project]
+name = "alfadoro"
+version = "0.1.0"
+description = "Standalone pomodoro fullscreen timer with an idempotent local API"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi",
+  "httpx",
+  "textual",
+  "uvicorn",
+]
+
+[project.scripts]
+alfadoro = "alfadoro.__main__:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=src/alfadoro --cov-report=term-missing --cov-fail-under=80"
