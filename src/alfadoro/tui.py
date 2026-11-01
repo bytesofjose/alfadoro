@@ -1,6 +1,6 @@
 from textual.app import App, ComposeResult
-from textual.containers import Center, Middle
-from textual.widgets import Digits, Footer, Label, ProgressBar
+from textual.containers import Center, Middle, Vertical
+from textual.widgets import Footer, Label, ProgressBar, Static
 
 from .timer import Phase, PomodoroTimer
 
@@ -8,6 +8,138 @@ from .timer import Phase, PomodoroTimer
 TICK_SEC = 0.25
 EXIT_FINISHED = 0
 EXIT_QUIT = 1
+SCALE = 2
+GAP = "  "
+
+
+GLYPHS = {
+    "0": (
+        "█████",
+        "█   █",
+        "█   █",
+        "█   █",
+        "█   █",
+        "█   █",
+        "█████",
+    ),
+    "1": (
+        "    █",
+        "    █",
+        "    █",
+        "    █",
+        "    █",
+        "    █",
+        "    █",
+    ),
+    "2": (
+        "█████",
+        "    █",
+        "    █",
+        "█████",
+        "█    ",
+        "█    ",
+        "█████",
+    ),
+    "3": (
+        "█████",
+        "    █",
+        "    █",
+        "█████",
+        "    █",
+        "    █",
+        "█████",
+    ),
+    "4": (
+        "█   █",
+        "█   █",
+        "█   █",
+        "█████",
+        "    █",
+        "    █",
+        "    █",
+    ),
+    "5": (
+        "█████",
+        "█    ",
+        "█    ",
+        "█████",
+        "    █",
+        "    █",
+        "█████",
+    ),
+    "6": (
+        "█████",
+        "█    ",
+        "█    ",
+        "█████",
+        "█   █",
+        "█   █",
+        "█████",
+    ),
+    "7": (
+        "█████",
+        "    █",
+        "    █",
+        "    █",
+        "    █",
+        "    █",
+        "    █",
+    ),
+    "8": (
+        "█████",
+        "█   █",
+        "█   █",
+        "█████",
+        "█   █",
+        "█   █",
+        "█████",
+    ),
+    "9": (
+        "█████",
+        "█   █",
+        "█   █",
+        "█████",
+        "    █",
+        "    █",
+        "█████",
+    ),
+    ":": (
+        "     ",
+        "     ",
+        "  █  ",
+        "     ",
+        "     ",
+        "  █  ",
+        "     ",
+    ),
+    " ": (
+        "     ",
+        "     ",
+        "     ",
+        "     ",
+        "     ",
+        "     ",
+        "     ",
+    ),
+}
+
+
+def scale_row(row):
+    return "".join(char * SCALE for char in row)
+
+
+def render_big(text, colon_on=True):
+    height = len(GLYPHS["0"])
+    lines = ["" for _ in range(height)]
+    for position, char in enumerate(text):
+        if char == ":" and not colon_on:
+            char = " "
+        glyph = GLYPHS.get(char, GLYPHS[" "])
+        for row in range(height):
+            lines[row] += scale_row(glyph[row])
+            if position < len(text) - 1:
+                lines[row] += GAP
+    return "\n".join(lines)
 
 
 def format_clock(remaining_sec):
@@ -15,7 +147,36 @@ def format_clock(remaining_sec):
     return "%02d:%02d" % (total // 60, total % 60)
 
 
+class BigClock(Static):
+    def __init__(self):
+        super().__init__("", id="timer-clock")
+        self.shown = ""
+
+    def show(self, text, colon_on=True):
+        if text == self.shown and colon_on == getattr(self, "shown_colon", None):
+            return
+        self.shown = text
+        self.shown_colon = colon_on
+        self.update(render_big(text, colon_on))
+
+
 class FullscreenTimer(App):
+    CSS = """
+    #timer-label {
+        dock: top;
+        height: 1;
+        text-align: center;
+    }
+    #timer-bottom {
+        dock: bottom;
+        height: 3;
+    }
+    #timer-state {
+        height: 1;
+        text-align: center;
+    }
+    """
+
     BINDINGS = [
         ("q", "quit_timer", "Quit"),
         ("escape", "quit_timer", "Quit"),
@@ -28,14 +189,14 @@ class FullscreenTimer(App):
         self.startup_label = label
         self.startup_phase = Phase.BREAK if phase == "break" else Phase.FOCUS
         self.timer = PomodoroTimer()
-        self.shown_second = -1
 
     def compose(self) -> ComposeResult:
-        yield Middle(
-            Center(Label("", id="timer-label")),
-            Center(Digits("00:00", id="timer-clock")),
-            Center(ProgressBar(total=100, show_eta=False, id="timer-progress")),
-            Center(Label("", id="timer-state")),
+        yield Label("", id="timer-label")
+        yield Middle(Center(BigClock()))
+        yield Vertical(
+            Label("", id="timer-state"),
+            ProgressBar(total=100, show_eta=False, id="timer-progress"),
+            id="timer-bottom",
         )
         yield Footer()
 
@@ -48,9 +209,8 @@ class FullscreenTimer(App):
     def on_tick(self):
         snapshot = self.timer.advance(TICK_SEC)
         whole = max(0, int(self.timer.remaining_sec))
-        if whole != self.shown_second:
-            self.shown_second = whole
-            self.query_one("#timer-clock", Digits).update(format_clock(whole))
+        colon_on = whole % 2 == 0
+        self.query_one("#timer-clock", BigClock).show(format_clock(whole), colon_on)
         bar = self.query_one("#timer-progress", ProgressBar)
         bar.update(total=self.timer.total_sec or 1, progress=self.timer.elapsed_sec())
         state = self.query_one("#timer-state", Label)

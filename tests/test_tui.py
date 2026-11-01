@@ -1,14 +1,35 @@
 import asyncio
+import re
 
-from textual.widgets import Digits
-
-from alfadoro.tui import EXIT_FINISHED, EXIT_QUIT, FullscreenTimer, format_clock
+from alfadoro.tui import (
+    EXIT_FINISHED,
+    EXIT_QUIT,
+    BigClock,
+    FullscreenTimer,
+    format_clock,
+    render_big,
+)
 
 
 def test_format_clock():
     assert format_clock(1500) == "25:00"
     assert format_clock(61) == "01:01"
     assert format_clock(0) == "00:00"
+
+
+def test_render_big_geometry():
+    first = render_big("25:00", True).split("\n")
+    assert len(first) == 7
+    assert all(len(line) == len(first[0]) for line in first)
+    assert len(first[0]) > len("25:00")
+
+
+def test_render_big_colon_blinks():
+    assert render_big("00:01", True) != render_big("00:01", False)
+
+
+def test_render_big_unknown_is_blank():
+    assert render_big("ab", True) == render_big("  ", True)
 
 
 def test_space_toggles_pause_and_q_quits():
@@ -45,11 +66,13 @@ def test_natural_finish_exits_zero():
     asyncio.run(scenario())
 
 
-def test_clock_widget_shows_label():
+def test_clock_widget_shows_big_digits():
     async def scenario():
         app = FullscreenTimer(1500, "demo")
         async with app.run_test() as pilot:
-            await pilot.pause(0.2)
-            assert isinstance(app.query_one("#timer-clock", Digits), Digits)
+            await pilot.pause(0.4)
+            clock = app.query_one("#timer-clock", BigClock)
+            assert re.match(r"^\d\d:\d\d$", clock.shown)
+            assert "██" in render_big(clock.shown, True)
 
     asyncio.run(scenario())
