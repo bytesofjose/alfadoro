@@ -6,7 +6,6 @@ REPO="$(cd "$(dirname "$0")" && pwd)"
 BIN="$HOME/.local/bin"
 CFG_ENV_DIR="$HOME/.config/alfadoro"
 CFG_ENV="$CFG_ENV_DIR/.env"
-UNIT="$HOME/.config/systemd/user"
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
@@ -40,14 +39,6 @@ else
   echo "wrote $CFG_ENV (private, never committed)"
 fi
 
-if [ -f "$REPO/config/alfadoro.service" ]; then
-  mkdir -p "$UNIT"
-  install -m644 "$REPO/config/alfadoro.service" "$UNIT/alfadoro.service"
-  systemctl --user daemon-reload
-  systemctl --user enable --now alfadoro.service >/dev/null
-  echo "alfadoro.service enabled (API on 127.0.0.1, port from $CFG_ENV)"
-fi
-
 HOOK="$REPO/.git/hooks/pre-commit"
 if have gitleaks && [ ! -f "$HOOK" ]; then
   cat > "$HOOK" <<'HOOK'
@@ -60,7 +51,5 @@ fi
 
 echo "alfadoro ready — first steps:"
 echo '  run:    alfadoro run 25 --label "deep work"   (q/Esc quits, space pauses)'
-echo '  API:    curl -s 127.0.0.1:8137/health (port from ~/.config/alfadoro/.env)'
-echo '  swagger: http://127.0.0.1:8137/docs'
 echo '  test:   .venv/bin/python -m pytest'
 echo '  docs:   README.md + docs/'

@@ -4,10 +4,7 @@ version = "0.1.0"
 description = "Standalone pomodoro fullscreen timer with an idempotent local API"
 requires-python = ">=3.10"
 dependencies = [
-  "fastapi",
-  "httpx",
   "textual",
-  "uvicorn",
 ]
 
 [project.scripts]

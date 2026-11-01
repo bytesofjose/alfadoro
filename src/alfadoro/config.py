@@ -2,8 +2,6 @@ import os
 from dataclasses import dataclass
 
 
-DEFAULT_HOST = "127.0.0.1"
-DEFAULT_PORT = 8137
 DEFAULT_FOCUS_MIN = 25
 DEFAULT_BREAK_MIN = 5
 
@@ -42,8 +40,6 @@ def coerce_int(raw, fallback):
 
 @dataclass(frozen=True)
 class AlfadoroConfig:
-    host: str = DEFAULT_HOST
-    port: int = DEFAULT_PORT
     focus_min: int = DEFAULT_FOCUS_MIN
     break_min: int = DEFAULT_BREAK_MIN
 
@@ -56,10 +52,7 @@ def load_config(env=None, env_file=None):
     for name, value in source.items():
         if name.startswith("ALFADORO_"):
             merged[name] = value
-    host = merged.get("ALFADORO_HOST", DEFAULT_HOST) or DEFAULT_HOST
     return AlfadoroConfig(
-        host=host,
-        port=coerce_int(merged.get("ALFADORO_PORT", DEFAULT_PORT), DEFAULT_PORT),
         focus_min=coerce_int(merged.get("ALFADORO_FOCUS_MIN", DEFAULT_FOCUS_MIN), DEFAULT_FOCUS_MIN),
         break_min=coerce_int(merged.get("ALFADORO_BREAK_MIN", DEFAULT_BREAK_MIN), DEFAULT_BREAK_MIN),
     )

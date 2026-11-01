@@ -57,16 +57,3 @@ def test_run_propagates_quit_code(monkeypatch):
 
     monkeypatch.setattr(alfadoro.tui, "FullscreenTimer", StubApp)
     assert __main__.main(["run", "25"]) == 1
-
-
-def test_serve_starts_uvicorn(monkeypatch):
-    seen = {}
-
-    def fake_run(target, host=None, port=None, log_level=None):
-        seen["target"] = target
-
-    import uvicorn
-
-    monkeypatch.setattr(uvicorn, "run", fake_run)
-    assert __main__.main(["serve"]) == 0
-    assert seen == {"target": "alfadoro.api:app"}
