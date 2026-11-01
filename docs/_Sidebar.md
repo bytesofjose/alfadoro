@@ -1,4 +1,5 @@
 - [Home](HOME.md)
 - [API](API.md)
+- [Integration](INTEGRATION.md)
 - [Cheatsheet](CHEATSHEET.md)
 - [Code](CODE.md)

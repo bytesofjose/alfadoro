@@ -18,6 +18,7 @@ Wiki (also in `docs/`, rendered by Forgejo):
 |---|---|
 | [HOME](docs/HOME.md) | modes, keys, tb integration |
 | [API](docs/API.md) | endpoints, idempotency, swagger |
+| [INTEGRATION](docs/INTEGRATION.md) | subprocess + API modes for other apps |
 | [CHEATSHEET](docs/CHEATSHEET.md) | CLI, curl, service |
 | [CODE](docs/CODE.md) | modules, tests, conventions |
 
