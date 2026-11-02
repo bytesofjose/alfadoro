@@ -3,7 +3,7 @@ import base64
 import tempfile
 from pathlib import Path
 
-from alfadoro.progress import EXIT_EARLY, EXIT_WATCHED, ProgressScreen, decode_label
+from alfadoro.progress import EXIT_EARLY, EXIT_WATCHED, ProgressScreen, decode_label, estimate_remaining, format_clock
 from alfadoro.tui import BigClock, render_big
 
 
@@ -130,6 +130,37 @@ def test_progress_layout_centers_log_and_bar():
             assert log_widget.region.height == 15
             assert (bar.region.x, bar.region.width) == (10, 80)
             assert clock.region.x == (100 - clock.region.width) // 2
+            await pilot.press("q")
+
+    with tempfile.TemporaryDirectory() as raw:
+        asyncio.run(scenario(Path(raw)))
+
+
+def test_format_clock_and_eta_math():
+    assert format_clock(0) == "0:00"
+    assert format_clock(65) == "1:05"
+    assert format_clock(3600) == "60:00"
+    assert estimate_remaining(60, 0, 10) is None
+    assert estimate_remaining(60, 10, 0) is None
+    assert estimate_remaining(60, 5, 10) == 60
+    assert estimate_remaining(30, 9, 10) == 30 / 9
+
+
+def test_state_line_shows_elapsed_and_eta():
+    from textual.widgets import Label
+
+    async def scenario(tmp):
+        log = tmp / "plan.log"
+        log.write_text("TOTAL 4\n")
+        app = ProgressScreen(str(log), "demo plan")
+        async with app.run_test(size=(100, 30)) as pilot:
+            await pilot.pause(0.5)
+            state = app.query_one("#progress-state", Label)
+            assert "⏱" in str(state.content)
+            with open(log, "a", encoding="utf-8") as handle:
+                handle.write("OK Zm9v\n")
+            await pilot.pause(0.5)
+            assert "ETA ~" in str(app.query_one("#progress-state", Label).content)
             await pilot.press("q")
 
     with tempfile.TemporaryDirectory() as raw:

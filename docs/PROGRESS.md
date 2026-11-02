@@ -21,11 +21,14 @@ One event per line, labels base64 (`base64 -w0`, survives any UTF-8):
 | `TOTAL <n>` | job size (drives the bar + big percent) |
 | `OK <b64>` | one unit finished (label shown, ✓ in the log tail) |
 | `FAIL <b64>` | one unit failed (✗ in the tail, counted separately) |
-| `END <placed> <failed>` | job finished — screen switches to the summary state |
+| `END <ok> <failed> [<added> <removed>]` | job finished — screen switches to the summary state (extra counts optional, shown as-is) |
 
 Unknown lines are ignored, a missing file shows "waiting for worker…",
 a truncated file is re-read from zero. The bar counts finished units
-against `TOTAL`; the big digits show integer percent.
+against `TOTAL`; the big digits show integer percent. The status line
+always shows wall-clock elapsed (`⏱ M:SS`); while running it adds a live
+ETA from the measured rate (`ETA ~M:SS`, hidden until the first unit
+finishes), and after `END` it shows the final elapsed total.
 
 ## Keys
 

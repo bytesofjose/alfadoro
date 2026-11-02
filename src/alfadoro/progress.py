@@ -1,5 +1,6 @@
 import base64
 import os
+import time
 
 from textual.app import App, ComposeResult
 from textual.containers import Center, Middle, Vertical
@@ -17,6 +18,15 @@ EXIT_WATCHED = 0
 EXIT_EARLY = 1
 
 
+def format_clock(total_seconds):
+    total_seconds = max(0, int(total_seconds))
+    return "%d:%02d" % (total_seconds // 60, total_seconds % 60)
+
+
+def estimate_remaining(elapsed_sec, done, total):
+    if done <= 0 or total <= 0:
+        return None
+    return max(0.0, elapsed_sec / done * (total - done))
 def decode_label(part):
     try:
         return base64.b64decode(part).decode("utf-8", "replace")
@@ -71,6 +81,7 @@ class ProgressScreen(App):
         self.current = ""
         self.finished = False
         self.summary = ""
+        self.started = time.monotonic()
 
     def compose(self) -> ComposeResult:
         yield Middle(
@@ -155,12 +166,15 @@ class ProgressScreen(App):
         state = self.query_one("#progress-state", Label)
         bar = self.query_one("#progress-bar", ProgressBar)
         bar.update(total=max(1, self.total), progress=self.done)
+        elapsed = format_clock(time.monotonic() - self.started)
         if self.finished:
-            state.update(f"done {self.done}/{self.total}, {self.failed} failed — q to close")
+            state.update(f"done {self.done}/{self.total}, {self.failed} failed · ⏱ {elapsed} — q to close")
         elif self.total <= 0:
-            state.update("waiting for worker…")
+            state.update(f"waiting for worker… · ⏱ {elapsed}")
         else:
-            state.update(f"{self.done}/{self.total} · writing: {self.current}")
+            eta = estimate_remaining(time.monotonic() - self.started, self.done, self.total)
+            eta_text = f"ETA ~{format_clock(eta)}" if eta is not None else "ETA …"
+            state.update(f"{self.done}/{self.total} · writing: {self.current} · ⏱ {elapsed} · {eta_text}")
 
     def action_quit_screen(self):
         self.exit(return_code=EXIT_WATCHED if self.finished else EXIT_EARLY)
