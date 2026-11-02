@@ -22,6 +22,21 @@ During the block the fullscreen UI owns the keyboard (`q`/`Esc` quit,
 space pauses) — the parent waits, it does not read input.
 tb wires it exactly this way (`cinema_phase` in `~/projects/tb/bin/tb`).
 
+## Phase-end notice
+
+```bash
+alfadoro done --title "tb fullscreen" --message "focus finished — deep work"
+```
+
+Fullscreen blurred takeover on Hyprland (quickshell overlay: dim + big
+title, click/Esc dismisses, `--timeout 30` auto-dismisses, `0` stays),
+critical `notify-send` on other desktops, plain print when neither exists.
+`--wait` blocks until dismissed (overlay failure falls back to notify);
+default spawns detached so the next phase chains immediately.
+`ALFADORO_OVERLAY=1` forces the overlay, `=0` forces the fallback.
+tb pings it this way on every finished phase (`cinema_ping` in
+`~/projects/tb/bin/tb`).
+
 ## The contract
 
 - Finish means the countdown hit zero (exit 0). Quit is explicit

@@ -22,6 +22,11 @@ def build_parser():
     watch = commands.add_parser("progress")
     watch.add_argument("--log", required=True)
     watch.add_argument("--title", default="")
+    done = commands.add_parser("done")
+    done.add_argument("--title", default="alfadoro")
+    done.add_argument("--message", default="")
+    done.add_argument("--timeout", type=int, default=30)
+    done.add_argument("--wait", action="store_true")
     return parser
 
 
@@ -44,6 +49,12 @@ def run_timer(args, config):
     app.run()
     code = app.return_code
     return EXIT_QUIT if code is None else code
+
+
+def run_done(args):
+    from .notify import run_done as run_notify_done
+
+    return run_notify_done(args)
 
 
 def run_progress(args):
@@ -71,6 +82,8 @@ def main(argv=None):
         return run_timer(args, config)
     if args.command == "progress":
         return run_progress(args)
+    if args.command == "done":
+        return run_done(args)
     parser.print_usage(sys.stderr)
     return 2
 
