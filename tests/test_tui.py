@@ -121,5 +121,9 @@ def test_timer_screen_centers_clock_and_bar():
             inner_bar = app.query_one("Bar")
             assert inner_bar.region.x == bar.region.x
             assert inner_bar.region.width > bar.region.width * 0.8
+            stack = app.query_one("#timer-stack")
+            top = stack.region.y
+            assert abs(top - (30 - (stack.region.y + stack.region.height))) <= 1
+            assert top >= 1
 
     asyncio.run(scenario())

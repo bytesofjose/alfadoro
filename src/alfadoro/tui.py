@@ -174,30 +174,43 @@ class FullscreenTimer(App):
     CSS = """
     #timer-stack {
         width: 1fr;
-        align: center top;
+        height: auto;
+        align: center middle;
     }
     #timer-label {
         width: 1fr;
         text-align: center;
+        margin-bottom: 1;
+    }
+    #timer-center-clock {
+        width: 1fr;
+        height: auto;
+        margin-bottom: 1;
     }
     #timer-clock {
         width: auto;
-        margin: 1 0;
+        margin: 0;
     }
     #timer-state {
         width: 1fr;
         text-align: center;
+        margin-bottom: 1;
     }
     #timer-help {
         width: 1fr;
         text-align: center;
+        margin-bottom: 1;
+    }
+    #timer-center-bar {
+        width: 1fr;
+        height: auto;
     }
     #timer-barcol {
         width: 60%;
+        height: auto;
     }
     #timer-progress {
         width: 1fr;
-        margin-top: 1;
     }
     #timer-progress > Bar {
         width: 1fr;
@@ -222,14 +235,15 @@ class FullscreenTimer(App):
         yield Middle(
             Vertical(
                 Label("", id="timer-label"),
-                Center(BigClock()),
+                Center(BigClock(), id="timer-center-clock"),
                 Label("", id="timer-state"),
                 Label("q/Esc quit · s skip · space pause", id="timer-help"),
                 Center(
                     Vertical(
                         ProgressBar(total=100, show_eta=False, id="timer-progress"),
                         id="timer-barcol",
-                    )
+                    ),
+                    id="timer-center-bar",
                 ),
                 id="timer-stack",
             )
