@@ -57,3 +57,27 @@ def test_run_propagates_quit_code(monkeypatch):
 
     monkeypatch.setattr(alfadoro.tui, "FullscreenTimer", StubApp)
     assert __main__.main(["run", "25"]) == 1
+
+
+def test_progress_returns_app_code(monkeypatch, tmp_path):
+    seen = {}
+
+    class StubScreen:
+        def __init__(self, log, title):
+            seen["args"] = (log, title)
+            self.return_code = 0
+
+        def run(self):
+            seen["ran"] = True
+
+    import alfadoro.progress
+
+    monkeypatch.setattr(alfadoro.progress, "ProgressScreen", StubScreen)
+    log = str(tmp_path / "plan.log")
+    assert __main__.main(["progress", "--log", log, "--title", "demo"]) == 0
+    assert seen == {"args": (log, "demo"), "ran": True}
+
+
+def test_progress_missing_log_rejected(capsys):
+    assert __main__.main(["progress", "--log", ""]) == 2
+    assert "needs --log" in capsys.readouterr().out

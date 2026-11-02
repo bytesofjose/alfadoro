@@ -1,0 +1,32 @@
+# alfadoro progress — fullscreen screen for batch jobs
+
+`tb plan` writes dozens of calendar events and takes minutes. Instead of
+scrolling lines, it streams machine-readable progress into a log file and
+`alfadoro progress` renders it fullscreen until the job finishes.
+
+```bash
+alfadoro progress --log /tmp/tb-plan-AB12CD.log --title "tb plan 7"
+```
+
+Exit codes: `0` watched the job to its `END` line, `1` quit early with
+`q`/`Esc`, `2` bad invocation. Quitting early never touches the worker —
+the caller (tb) decides whether to stop it.
+
+## Log protocol (append-only, writer-owned)
+
+One event per line, labels base64 (`base64 -w0`, survives any UTF-8):
+
+| Line | Meaning |
+|---|---|
+| `TOTAL <n>` | job size (drives the bar + big percent) |
+| `OK <b64>` | one unit finished (label shown, ✓ in the log tail) |
+| `FAIL <b64>` | one unit failed (✗ in the tail, counted separately) |
+| `END <placed> <failed>` | job finished — screen switches to the summary state |
+
+Unknown lines are ignored, a missing file shows "waiting for worker…",
+a truncated file is re-read from zero. The bar counts finished units
+against `TOTAL`; the big digits show integer percent.
+
+## Keys
+
+`q` quit · `Esc` quit. No pause: the screen only watches.

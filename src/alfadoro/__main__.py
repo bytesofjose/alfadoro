@@ -19,6 +19,9 @@ def build_parser():
     run.add_argument("minutes", nargs="?", type=int, default=None)
     run.add_argument("--label", default="")
     run.add_argument("--phase", choices=["focus", "break"], default="focus")
+    watch = commands.add_parser("progress")
+    watch.add_argument("--log", required=True)
+    watch.add_argument("--title", default="")
     return parser
 
 
@@ -43,6 +46,18 @@ def run_timer(args, config):
     return EXIT_QUIT if code is None else code
 
 
+def run_progress(args):
+    from .progress import ProgressScreen
+
+    if not args.log:
+        print("alfadoro: progress needs --log PATH")
+        return 2
+    app = ProgressScreen(args.log, args.title)
+    app.run()
+    code = app.return_code
+    return 1 if code is None else code
+
+
 def main(argv=None):
     from .config import load_config
 
@@ -54,6 +69,8 @@ def main(argv=None):
     config = load_config(env_file=args.env)
     if args.command == "run":
         return run_timer(args, config)
+    if args.command == "progress":
+        return run_progress(args)
     parser.print_usage(sys.stderr)
     return 2
 

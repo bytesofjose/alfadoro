@@ -6,6 +6,7 @@ the exit code.
 
 ```bash
 alfadoro run 25 --label "deep work"   # fullscreen: q/Esc quits, space pauses
+alfadoro progress --log plan.log --title "tb plan 7"   # fullscreen progress for batch jobs
 ```
 
 Exit contract (so `tb` chains unchanged):
@@ -16,6 +17,7 @@ Docs (also in `docs/`, rendered by Forgejo):
 | Page | Topics |
 |---|---|
 | [HOME](docs/HOME.md) | why, keys, tb wiring |
+| [PROGRESS](docs/PROGRESS.md) | batch-job progress screen protocol |
 | [INTEGRATION](docs/INTEGRATION.md) | args contract for other apps |
 | [CHEATSHEET](docs/CHEATSHEET.md) | CLI, test, install |
 | [CODE](docs/CODE.md) | modules, tests, conventions |

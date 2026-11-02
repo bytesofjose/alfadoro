@@ -1,0 +1,146 @@
+import base64
+import os
+
+from textual.app import App, ComposeResult
+from textual.containers import Middle, Vertical
+from textual.widgets import Label, Log, ProgressBar
+
+from .tui import BigClock
+
+
+POLL_SEC = 0.25
+EXIT_WATCHED = 0
+EXIT_EARLY = 1
+
+
+def decode_label(part):
+    try:
+        return base64.b64decode(part).decode("utf-8", "replace")
+    except Exception:
+        return part
+
+
+class ProgressScreen(App):
+    CSS = """
+    #progress-stack {
+        width: 1fr;
+        align: center top;
+    }
+    #progress-title {
+        width: 1fr;
+        text-align: center;
+    }
+    #progress-percent {
+        width: auto;
+        margin: 1 0;
+    }
+    #progress-state {
+        width: 1fr;
+        text-align: center;
+    }
+    #progress-log {
+        width: 1fr;
+        height: 8;
+    }
+    #progress-bar {
+        width: 1fr;
+        margin-top: 1;
+    }
+    """
+
+    BINDINGS = [
+        ("q", "quit_screen", "Close"),
+        ("escape", "quit_screen", "Close"),
+    ]
+
+    def __init__(self, log_path, title=""):
+        super().__init__()
+        self.log_path = log_path
+        self.screen_title = title
+        self.offset = 0
+        self.total = 0
+        self.done = 0
+        self.failed = 0
+        self.current = ""
+        self.finished = False
+        self.summary = ""
+
+    def compose(self) -> ComposeResult:
+        yield Middle(
+            Vertical(
+                Label("", id="progress-title"),
+                BigClock(),
+                Label("", id="progress-state"),
+                Log(id="progress-log", max_lines=200),
+                ProgressBar(total=100, show_eta=False, id="progress-bar"),
+                id="progress-stack",
+            )
+        )
+
+    def on_mount(self):
+        self.query_one("#progress-title", Label).update(self.screen_title)
+        self.set_interval(POLL_SEC, self.poll_log)
+        self.poll_log()
+
+    def poll_log(self):
+        try:
+            size = os.path.getsize(self.log_path)
+        except OSError:
+            return
+        if size < self.offset:
+            self.offset = 0
+        if size == self.offset:
+            return
+        with open(self.log_path, "r", encoding="utf-8", errors="replace") as handle:
+            handle.seek(self.offset)
+            chunk = handle.read()
+            self.offset = handle.tell()
+        for line in chunk.splitlines():
+            self.apply_line(line.strip())
+
+    def apply_line(self, line):
+        if not line:
+            return
+        event, _, rest = line.partition(" ")
+        if event == "TOTAL":
+            try:
+                self.total = max(0, int(rest.strip()))
+            except ValueError:
+                self.total = 0
+        elif event == "OK":
+            self.done += 1
+            self.current = decode_label(rest.strip())
+            self.write_result(True, self.current)
+        elif event == "FAIL":
+            self.done += 1
+            self.failed += 1
+            self.current = decode_label(rest.strip())
+            self.write_result(False, self.current)
+        elif event == "END":
+            self.finished = True
+        self.refresh_screen()
+
+    def write_result(self, ok, label):
+        mark = "✓" if ok else "✗"
+        self.query_one("#progress-log", Log).write_line(f"{mark} {label}")
+
+    def percent(self):
+        if self.total <= 0:
+            return 0
+        return min(100, self.done * 100 // self.total)
+
+    def refresh_screen(self):
+        shown = self.query_one(BigClock)
+        shown.show(f"{self.percent()}%", False)
+        state = self.query_one("#progress-state", Label)
+        bar = self.query_one("#progress-bar", ProgressBar)
+        bar.update(total=max(1, self.total), progress=self.done)
+        if self.finished:
+            state.update(f"done {self.done}/{self.total}, {self.failed} failed — q to close")
+        elif self.total <= 0:
+            state.update("waiting for worker…")
+        else:
+            state.update(f"{self.done}/{self.total} · writing: {self.current}")
+
+    def action_quit_screen(self):
+        self.exit(return_code=EXIT_WATCHED if self.finished else EXIT_EARLY)

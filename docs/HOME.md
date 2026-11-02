@@ -18,6 +18,10 @@ repaints, no full clear) and owns its keymap.
 - `alfadoro run [minutes] [--label ...] [--phase focus|break]` —
   fullscreen countdown in the current terminal. Big digits tick per
   second, progress bar refreshes at 4 Hz. Finish → exit 0, quit → exit 1.
+- `alfadoro progress --log FILE --title TEXT` — fullscreen progress
+  screen for batch jobs (see [PROGRESS](PROGRESS.md)): tails an
+  append-only event log, big percent + bar + result tail. `END` → exit 0
+  on close, early quit → exit 1.
 - No daemon, no API, no state files: everything the tool does is
   reachable through args (minutes/label/phase), with phase lengths
   defaulting from `~/.config/alfadoro/.env`.

@@ -26,7 +26,13 @@ No footer, no docked chrome: `Middle` + `Vertical(align: center top)`
 keeps the stack dead-center. `q`/`Esc` → `exit(1)`, natural finish →
 `exit(0)`. Textual repaints dirty widgets only — no full-screen clear.
 
-## src/alfadoro/__main__.py
+## src/alfadoro/progress.py
+
+`ProgressScreen(log_path, title)`: tails an append-only event log at 4 Hz
+(`TOTAL`/`OK`/`FAIL`/`END`, base64 labels) into a big percent (`BigClock`
+reuse), bar, current line and result tail. Missing file = waiting state,
+truncated file = re-read, unknown lines ignored. `END` flips to the
+summary state; `q`/`Esc` exits 0 watched or 1 early.
 
 argparse CLI (`run`/`--version`), minutes resolve order:
 CLI arg → phase default from config. `run()` returns the process exit
