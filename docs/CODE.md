@@ -33,7 +33,11 @@ full-screen clear.
 (`TOTAL`/`OK`/`FAIL`/`END`, base64 labels) into a big percent (`BigClock`
 reuse), bar, current line and result tail. Missing file = waiting state,
 truncated file = re-read, unknown lines ignored. `END` flips to the
-summary state; `q`/`Esc` exits 0 watched or 1 early.
+summary state; `q`/`Esc` exits 0 watched or 1 early. Layout: one
+auto-height stack inside `Middle` (group truly centered), title / clock /
+state / log+bar with 1-row gaps, log+bar in a centered 80% column, log
+height budgeted as `min(50% of screen, screen - 16 rows)` so short screens
+keep the bar on screen.
 
 argparse CLI (`run`/`--version`), minutes resolve order:
 CLI arg → phase default from config. `run()` returns the process exit

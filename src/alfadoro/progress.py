@@ -11,6 +11,7 @@ from .tui import BigClock
 
 LOG_HEIGHT_FRACTION = 0.5
 MIN_LOG_ROWS = 5
+CHROME_ROWS = 16
 
 
 POLL_SEC = 0.25
@@ -38,30 +39,42 @@ class ProgressScreen(App):
     CSS = """
     #progress-stack {
         width: 1fr;
-        height: 1fr;
+        height: auto;
         align: center middle;
     }
     #progress-title {
         width: 1fr;
         text-align: center;
+        margin-bottom: 1;
+    }
+    #progress-center-clock {
+        width: 1fr;
+        height: auto;
+        margin-bottom: 1;
     }
     #progress-percent {
         width: auto;
-        margin: 1 0;
+        margin: 0;
     }
     #progress-state {
         width: 1fr;
         text-align: center;
+        margin-bottom: 1;
+    }
+    #progress-center-col {
+        width: 1fr;
+        height: auto;
     }
     #progress-log {
         width: 1fr;
+        margin-bottom: 1;
     }
     #progress-col {
         width: 80%;
+        height: auto;
     }
     #progress-bar {
         width: 1fr;
-        margin-top: 1;
     }
     """
 
@@ -87,14 +100,15 @@ class ProgressScreen(App):
         yield Middle(
             Vertical(
                 Label("", id="progress-title"),
-                Center(BigClock("progress-percent")),
+                Center(BigClock("progress-percent"), id="progress-center-clock"),
                 Label("", id="progress-state"),
                 Center(
                     Vertical(
                         Log(id="progress-log", max_lines=200),
                         ProgressBar(total=100, show_eta=False, id="progress-bar"),
                         id="progress-col",
-                    )
+                    ),
+                    id="progress-center-col",
                 ),
                 id="progress-stack",
             )
@@ -110,8 +124,9 @@ class ProgressScreen(App):
         self.fit_log()
 
     def fit_log(self):
-        rows = max(MIN_LOG_ROWS, int(self.screen.size.height * LOG_HEIGHT_FRACTION))
-        self.query_one("#progress-log", Log).styles.height = rows
+        height = self.screen.size.height
+        budgeted = max(MIN_LOG_ROWS, min(int(height * LOG_HEIGHT_FRACTION), height - CHROME_ROWS))
+        self.query_one("#progress-log", Log).styles.height = budgeted
 
     def poll_log(self):
         try:

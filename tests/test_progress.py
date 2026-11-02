@@ -115,7 +115,7 @@ def test_progress_rereads_truncated_log():
 
 
 def test_progress_layout_centers_log_and_bar():
-    from textual.widgets import Log, ProgressBar
+    from textual.widgets import Label, Log, ProgressBar
 
     async def scenario(tmp):
         log = tmp / "plan.log"
@@ -123,13 +123,17 @@ def test_progress_layout_centers_log_and_bar():
         app = ProgressScreen(str(log), "demo plan")
         async with app.run_test(size=(100, 30)) as pilot:
             await pilot.pause(0.5)
+            title = app.query_one("#progress-title", Label)
             log_widget = app.query_one("#progress-log", Log)
             bar = app.query_one("#progress-bar", ProgressBar)
             clock = app.query_one("#progress-percent", BigClock)
             assert (log_widget.region.x, log_widget.region.width) == (10, 80)
-            assert log_widget.region.height == 15
+            assert log_widget.region.height == 14
             assert (bar.region.x, bar.region.width) == (10, 80)
             assert clock.region.x == (100 - clock.region.width) // 2
+            bottom = bar.region.y + bar.region.height
+            assert title.region.y == 30 - bottom
+            assert title.region.y >= 1
             await pilot.press("q")
 
     with tempfile.TemporaryDirectory() as raw:
