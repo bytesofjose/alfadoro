@@ -2,10 +2,14 @@ import base64
 import os
 
 from textual.app import App, ComposeResult
-from textual.containers import Middle, Vertical
+from textual.containers import Center, Middle, Vertical
 from textual.widgets import Label, Log, ProgressBar
 
 from .tui import BigClock
+
+
+LOG_HEIGHT_FRACTION = 0.4
+MIN_LOG_ROWS = 5
 
 
 POLL_SEC = 0.25
@@ -24,7 +28,8 @@ class ProgressScreen(App):
     CSS = """
     #progress-stack {
         width: 1fr;
-        align: center top;
+        height: 1fr;
+        align: center middle;
     }
     #progress-title {
         width: 1fr;
@@ -40,7 +45,9 @@ class ProgressScreen(App):
     }
     #progress-log {
         width: 1fr;
-        height: 8;
+    }
+    #progress-col {
+        width: 70%;
     }
     #progress-bar {
         width: 1fr;
@@ -69,18 +76,31 @@ class ProgressScreen(App):
         yield Middle(
             Vertical(
                 Label("", id="progress-title"),
-                BigClock(),
+                Center(BigClock("progress-percent")),
                 Label("", id="progress-state"),
-                Log(id="progress-log", max_lines=200),
-                ProgressBar(total=100, show_eta=False, id="progress-bar"),
+                Center(
+                    Vertical(
+                        Log(id="progress-log", max_lines=200),
+                        ProgressBar(total=100, show_eta=False, id="progress-bar"),
+                        id="progress-col",
+                    )
+                ),
                 id="progress-stack",
             )
         )
 
     def on_mount(self):
         self.query_one("#progress-title", Label).update(self.screen_title)
+        self.fit_log()
         self.set_interval(POLL_SEC, self.poll_log)
         self.poll_log()
+
+    def on_resize(self, event):
+        self.fit_log()
+
+    def fit_log(self):
+        rows = max(MIN_LOG_ROWS, int(self.screen.size.height * LOG_HEIGHT_FRACTION))
+        self.query_one("#progress-log", Log).styles.height = rows
 
     def poll_log(self):
         try:

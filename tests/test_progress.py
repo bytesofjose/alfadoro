@@ -112,3 +112,23 @@ def test_progress_rereads_truncated_log():
 
     with tempfile.TemporaryDirectory() as raw:
         asyncio.run(scenario(Path(raw)))
+
+
+def test_progress_layout_centers_log_and_bar():
+    from textual.widgets import Log, ProgressBar
+
+    async def scenario(tmp):
+        log = tmp / "plan.log"
+        log.write_text("TOTAL 2\n")
+        app = ProgressScreen(str(log), "demo plan")
+        async with app.run_test(size=(100, 30)) as pilot:
+            await pilot.pause(0.3)
+            log_widget = app.query_one("#progress-log", Log)
+            bar = app.query_one("#progress-bar", ProgressBar)
+            assert log_widget.region == (15, log_widget.region.y, 70, 12)
+            assert bar.region.x == 15
+            assert bar.region.width == 70
+            await pilot.press("q")
+
+    with tempfile.TemporaryDirectory() as raw:
+        asyncio.run(scenario(Path(raw)))

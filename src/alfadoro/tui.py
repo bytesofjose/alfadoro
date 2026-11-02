@@ -157,8 +157,8 @@ def format_clock(remaining_sec):
 
 
 class BigClock(Static):
-    def __init__(self):
-        super().__init__("", id="timer-clock")
+    def __init__(self, clock_id="timer-clock"):
+        super().__init__("", id=clock_id)
         self.shown = ""
 
     def show(self, text, colon_on=True):
