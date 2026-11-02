@@ -118,5 +118,8 @@ def test_timer_screen_centers_clock_and_bar():
             bar = app.query_one("#timer-progress", ProgressBar)
             assert clock.region.x == (100 - clock.region.width) // 2
             assert (bar.region.x, bar.region.width) == (20, 60)
+            inner_bar = app.query_one("Bar")
+            assert inner_bar.region.x == bar.region.x
+            assert inner_bar.region.width > bar.region.width * 0.8
 
     asyncio.run(scenario())

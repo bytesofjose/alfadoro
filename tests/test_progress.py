@@ -130,6 +130,10 @@ def test_progress_layout_centers_log_and_bar():
             assert (log_widget.region.x, log_widget.region.width) == (10, 80)
             assert log_widget.region.height == 14
             assert (bar.region.x, bar.region.width) == (10, 80)
+            clock = app.query_one("#progress-percent", BigClock)
+            inner_bar = app.query_one("Bar")
+            assert inner_bar.region.x == bar.region.x
+            assert inner_bar.region.width > bar.region.width * 0.8
             assert clock.region.x == (100 - clock.region.width) // 2
             bottom = bar.region.y + bar.region.height
             assert title.region.y == 30 - bottom

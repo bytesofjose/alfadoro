@@ -199,6 +199,9 @@ class FullscreenTimer(App):
         width: 1fr;
         margin-top: 1;
     }
+    #timer-progress > Bar {
+        width: 1fr;
+    }
     """
 
     BINDINGS = [

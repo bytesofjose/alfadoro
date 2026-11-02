@@ -76,6 +76,9 @@ class ProgressScreen(App):
     #progress-bar {
         width: 1fr;
     }
+    #progress-bar > Bar {
+        width: 1fr;
+    }
     """
 
     BINDINGS = [
