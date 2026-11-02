@@ -10,7 +10,8 @@ alfadoro progress --log /tmp/tb-plan-AB12CD.log --title "tb plan 7"
 
 Exit codes: `0` watched the job to its `END` line, `1` quit early with
 `q`/`Esc`, `2` bad invocation. Quitting early never touches the worker —
-the caller (tb) decides whether to stop it.
+the caller (tb) decides whether to stop it. A job that changed nothing
+(`END` with zero failed/added/removed) closes the screen by itself.
 
 ## Log protocol (append-only, writer-owned)
 

@@ -167,6 +167,14 @@ class ProgressScreen(App):
             self.write_result(False, self.current)
         elif event == "END":
             self.finished = True
+            try:
+                parts = rest.split()
+                failed, added, removed = int(parts[1]), int(parts[2]), int(parts[3])
+            except (IndexError, ValueError):
+                failed, added, removed = 1, 1, 1
+            if failed == 0 and added == 0 and removed == 0:
+                self.exit(return_code=EXIT_WATCHED)
+                return
         elif event == "NOTE":
             self.write_note(decode_label(rest.strip()))
         self.refresh_screen()

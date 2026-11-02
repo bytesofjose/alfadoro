@@ -45,6 +45,36 @@ def test_progress_shows_note_lines_without_counts():
         asyncio.run(scenario(Path(raw)))
 
 
+def test_progress_auto_closes_when_nothing_changed():
+    async def scenario(tmp):
+        log = tmp / "plan.log"
+        log.write_text("TOTAL 2\nEND 0 0 0 0\n")
+        app = ProgressScreen(str(log), "demo plan")
+        async with app.run_test(size=(100, 30)) as pilot:
+            await pilot.pause(0.6)
+            assert app.finished is True
+        assert app.return_code == EXIT_WATCHED
+
+    with tempfile.TemporaryDirectory() as raw:
+        asyncio.run(scenario(Path(raw)))
+
+
+def test_progress_stays_open_when_work_happened():
+    async def scenario(tmp):
+        log = tmp / "plan.log"
+        log.write_text(f"TOTAL 1\nOK {encode('x')}\nEND 1 0 1 0\n")
+        app = ProgressScreen(str(log), "demo plan")
+        async with app.run_test(size=(100, 30)) as pilot:
+            await pilot.pause(0.6)
+            assert app.finished is True
+            assert app.return_code is None
+            await pilot.press("q")
+        assert app.return_code == EXIT_WATCHED
+
+    with tempfile.TemporaryDirectory() as raw:
+        asyncio.run(scenario(Path(raw)))
+
+
 def test_progress_counts_and_exits_zero():
     async def scenario(tmp):
         log = tmp / "plan.log"
