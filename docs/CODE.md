@@ -18,10 +18,14 @@ tests tick by hand.
 
 ## src/alfadoro/tui.py
 
-Textual `FullscreenTimer(total_sec, label, phase)`: one centered middle
-stack — title label, centered `BigClock` block-font clock (2x-scaled 5x7
-glyphs, text updates only when the displayed second changes, colon blinks
-on even seconds), state line, keybinds line, centered 60% `ProgressBar`
+Textual `FullscreenTimer(total_sec, label, phase)`: one centered
+auto-height stack (title, clock, state, keybinds, 60% bar) inside `Middle` —
+group truly centered with 1-row gaps. `BigClock` block-font clock (2x-scaled
+5x7 glyphs, tone per phase: pastel red focus / pastel green break, text
+updates only when the displayed second changes, colon blinks
+on even seconds), bold title label (terminals have no font scaling —
+bold is the max emphasis), state carries status only
+(`paused` or blank), one static help line (`q/Esc quit · s skip · space pause`).
 at 4 Hz (`Center` wrappers do the centering — parent `align` does not move
 auto-width children). One static help line (`q/Esc quit · s skip · space pause`);
 the state line carries status only (`paused` or blank). `q`/`Esc` → exit 1,

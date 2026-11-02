@@ -1,10 +1,14 @@
 import asyncio
 import re
 
+from rich.text import Text
+
 from alfadoro.tui import (
+    BREAK_TONE,
     EXIT_FINISHED,
     EXIT_QUIT,
     EXIT_SKIPPED,
+    FOCUS_TONE,
     BigClock,
     FullscreenTimer,
     format_clock,
@@ -89,6 +93,32 @@ def test_keybinds_listed_once_in_help_only():
             await pilot.press("space")
             await pilot.pause(0.4)
             assert str(app.query_one("#timer-state", Label).content) == "paused"
+            await pilot.press("q")
+
+    asyncio.run(scenario())
+
+
+def test_clock_tone_follows_phase_and_label_is_bold():
+    from textual.widgets import Label
+
+    async def scenario():
+        app = FullscreenTimer(1500, "demo")
+        async with app.run_test() as pilot:
+            await pilot.pause(0.4)
+            clock = app.query_one("#timer-clock", BigClock)
+            assert clock.tone == FOCUS_TONE
+            assert app.query_one("#timer-label", Label).styles.text_style.bold is True
+            seen = {}
+            orig = clock.update
+            clock.update = lambda content: seen.setdefault("content", content) or orig(content)
+            clock.show("12:34", True)
+            assert isinstance(seen["content"], Text)
+            assert seen["content"].style is not None
+            await pilot.press("q")
+        rest = FullscreenTimer(300, "rest", "break")
+        async with rest.run_test() as pilot:
+            await pilot.pause(0.4)
+            assert rest.query_one("#timer-clock", BigClock).tone == BREAK_TONE
             await pilot.press("q")
 
     asyncio.run(scenario())

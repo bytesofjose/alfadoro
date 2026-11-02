@@ -25,6 +25,26 @@ def test_percent_glyph_geometry():
     assert all(len(line) == len(lines[0]) for line in lines)
 
 
+def test_progress_shows_note_lines_without_counts():
+    from textual.widgets import Log
+
+    async def scenario(tmp):
+        log = tmp / "plan.log"
+        note = base64.b64encode("fetching calendar…".encode()).decode()
+        log.write_text(f"NOTE {note}\nTOTAL 2\n")
+        app = ProgressScreen(str(log), "demo plan")
+        async with app.run_test(size=(100, 30)) as pilot:
+            await pilot.pause(0.5)
+            assert app.done == 0
+            assert app.total == 2
+            assert [str(line) for line in app.query_one("#progress-log", Log).lines] == ["fetching calendar…"]
+            await pilot.press("q")
+        assert app.return_code == EXIT_EARLY
+
+    with tempfile.TemporaryDirectory() as raw:
+        asyncio.run(scenario(Path(raw)))
+
+
 def test_progress_counts_and_exits_zero():
     async def scenario(tmp):
         log = tmp / "plan.log"

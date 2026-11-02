@@ -2,6 +2,8 @@ from textual.app import App, ComposeResult
 from textual.containers import Center, Middle, Vertical
 from textual.widgets import Label, ProgressBar, Static
 
+from rich.text import Text
+
 from .timer import Phase, PomodoroTimer
 
 
@@ -9,6 +11,8 @@ TICK_SEC = 0.25
 EXIT_FINISHED = 0
 EXIT_QUIT = 1
 EXIT_SKIPPED = 3
+FOCUS_TONE = "#ffb3ba"
+BREAK_TONE = "#baffc9"
 SCALE = 2
 GAP = "  "
 
@@ -158,16 +162,21 @@ def format_clock(remaining_sec):
 
 
 class BigClock(Static):
-    def __init__(self, clock_id="timer-clock"):
+    def __init__(self, clock_id="timer-clock", tone=None):
         super().__init__("", id=clock_id)
         self.shown = ""
+        self.tone = tone
 
     def show(self, text, colon_on=True):
         if text == self.shown and colon_on == getattr(self, "shown_colon", None):
             return
         self.shown = text
         self.shown_colon = colon_on
-        self.update(render_big(text, colon_on))
+        rendered = render_big(text, colon_on)
+        if self.tone is None:
+            self.update(rendered)
+        else:
+            self.update(Text(rendered, style=self.tone))
 
 
 class FullscreenTimer(App):
@@ -180,6 +189,7 @@ class FullscreenTimer(App):
     #timer-label {
         width: 1fr;
         text-align: center;
+        text-style: bold;
         margin-bottom: 1;
     }
     #timer-center-clock {
@@ -252,6 +262,9 @@ class FullscreenTimer(App):
     def on_mount(self):
         self.timer.start(self.startup_sec, self.startup_phase, self.startup_label)
         self.query_one("#timer-label", Label).update(self.timer.label)
+        self.query_one("#timer-clock", BigClock).tone = (
+            BREAK_TONE if self.startup_phase == Phase.BREAK else FOCUS_TONE
+        )
         self.set_interval(TICK_SEC, self.on_tick)
         self.on_tick()
 

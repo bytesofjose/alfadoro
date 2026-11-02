@@ -167,11 +167,16 @@ class ProgressScreen(App):
             self.write_result(False, self.current)
         elif event == "END":
             self.finished = True
+        elif event == "NOTE":
+            self.write_note(decode_label(rest.strip()))
         self.refresh_screen()
 
     def write_result(self, ok, label):
         mark = "✓" if ok else "✗"
         self.query_one("#progress-log", Log).write_line(f"{mark} {label}")
+
+    def write_note(self, label):
+        self.query_one("#progress-log", Log).write_line(label[:300])
 
     def percent(self):
         if self.total <= 0:
