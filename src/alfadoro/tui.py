@@ -8,6 +8,7 @@ from .timer import Phase, PomodoroTimer
 TICK_SEC = 0.25
 EXIT_FINISHED = 0
 EXIT_QUIT = 1
+EXIT_SKIPPED = 3
 SCALE = 2
 GAP = "  "
 
@@ -203,6 +204,7 @@ class FullscreenTimer(App):
     BINDINGS = [
         ("q", "quit_timer", "Quit"),
         ("escape", "quit_timer", "Quit"),
+        ("s", "skip_phase", "Skip"),
         ("space", "toggle_pause", "Pause"),
     ]
 
@@ -219,7 +221,7 @@ class FullscreenTimer(App):
                 Label("", id="timer-label"),
                 Center(BigClock()),
                 Label("", id="timer-state"),
-                Label("q quit · Esc quit · space pause", id="timer-help"),
+                Label("q/Esc quit · s skip · space pause", id="timer-help"),
                 Center(
                     Vertical(
                         ProgressBar(total=100, show_eta=False, id="timer-progress"),
@@ -245,9 +247,9 @@ class FullscreenTimer(App):
         bar.update(total=self.timer.total_sec or 1, progress=self.timer.elapsed_sec())
         state = self.query_one("#timer-state", Label)
         if snapshot["paused"]:
-            state.update("paused — space resumes · q quits")
+            state.update("paused")
         else:
-            state.update("space pauses · q quits")
+            state.update("")
         if snapshot["phase"] == Phase.DONE.value:
             self.exit(return_code=EXIT_FINISHED)
 
@@ -257,6 +259,10 @@ class FullscreenTimer(App):
         else:
             self.timer.pause()
         self.on_tick()
+
+    def action_skip_phase(self):
+        self.timer.quit()
+        self.exit(return_code=EXIT_SKIPPED)
 
     def action_quit_timer(self):
         self.timer.quit()

@@ -23,8 +23,9 @@ stack — title label, centered `BigClock` block-font clock (2x-scaled 5x7
 glyphs, text updates only when the displayed second changes, colon blinks
 on even seconds), state line, keybinds line, centered 60% `ProgressBar`
 at 4 Hz (`Center` wrappers do the centering — parent `align` does not move
-auto-width children). No footer, no docked chrome. `q`/`Esc` → `exit(1),
-natural finish → `exit(0)`. Textual repaints dirty widgets only — no
+auto-width children). One static help line (`q/Esc quit · s skip · space pause`);
+the state line carries status only (`paused` or blank). `q`/`Esc` → exit 1,
+`s` → exit 3 (skip), natural finish → exit 0. Textual repaints dirty widgets only — no
 full-screen clear.
 
 ## src/alfadoro/progress.py
@@ -62,5 +63,5 @@ gitleaks exists.
   never in `#` lines.
 - No hardcoded values: tunables come from args first, `ALFADORO_*` env
   defaults second; named constants only for protocol (tick, exit codes).
-- `tb` contract: keep the `run` exit codes (0 finish / 1 quit / 2 usage) —
-  `tb` chains focus → break on them.
+- `tb` contract: keep the `run` exit codes (0 finish / 1 quit / 2 usage / 3 skip) —
+  `tb` chains focus → break on 0 and 3, wraps up on 1.

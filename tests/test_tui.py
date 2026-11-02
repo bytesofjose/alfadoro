@@ -4,6 +4,7 @@ import re
 from alfadoro.tui import (
     EXIT_FINISHED,
     EXIT_QUIT,
+    EXIT_SKIPPED,
     BigClock,
     FullscreenTimer,
     format_clock,
@@ -62,6 +63,33 @@ def test_natural_finish_exits_zero():
         async with app.run_test() as pilot:
             await pilot.pause(1.6)
         assert app.return_code == EXIT_FINISHED
+
+    asyncio.run(scenario())
+
+
+def test_s_skips_phase_with_skip_code():
+    async def scenario():
+        app = FullscreenTimer(1500, "demo")
+        async with app.run_test() as pilot:
+            await pilot.press("s")
+        assert app.return_code == EXIT_SKIPPED
+
+    asyncio.run(scenario())
+
+
+def test_keybinds_listed_once_in_help_only():
+    from textual.widgets import Label
+
+    async def scenario():
+        app = FullscreenTimer(1500, "demo")
+        async with app.run_test() as pilot:
+            await pilot.pause(0.4)
+            assert str(app.query_one("#timer-help", Label).content) == "q/Esc quit · s skip · space pause"
+            assert str(app.query_one("#timer-state", Label).content) == ""
+            await pilot.press("space")
+            await pilot.pause(0.4)
+            assert str(app.query_one("#timer-state", Label).content) == "paused"
+            await pilot.press("q")
 
     asyncio.run(scenario())
 
