@@ -1,5 +1,5 @@
 from textual.app import App, ComposeResult
-from textual.containers import Middle, Vertical
+from textual.containers import Center, Middle, Vertical
 from textual.widgets import Label, ProgressBar, Static
 
 from .timer import Phase, PomodoroTimer
@@ -191,6 +191,9 @@ class FullscreenTimer(App):
         width: 1fr;
         text-align: center;
     }
+    #timer-barcol {
+        width: 60%;
+    }
     #timer-progress {
         width: 1fr;
         margin-top: 1;
@@ -214,10 +217,15 @@ class FullscreenTimer(App):
         yield Middle(
             Vertical(
                 Label("", id="timer-label"),
-                BigClock(),
+                Center(BigClock()),
                 Label("", id="timer-state"),
                 Label("q quit · Esc quit · space pause", id="timer-help"),
-                ProgressBar(total=100, show_eta=False, id="timer-progress"),
+                Center(
+                    Vertical(
+                        ProgressBar(total=100, show_eta=False, id="timer-progress"),
+                        id="timer-barcol",
+                    )
+                ),
                 id="timer-stack",
             )
         )

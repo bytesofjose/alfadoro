@@ -8,7 +8,7 @@ from textual.widgets import Label, Log, ProgressBar
 from .tui import BigClock
 
 
-LOG_HEIGHT_FRACTION = 0.4
+LOG_HEIGHT_FRACTION = 0.5
 MIN_LOG_ROWS = 5
 
 
@@ -47,7 +47,7 @@ class ProgressScreen(App):
         width: 1fr;
     }
     #progress-col {
-        width: 70%;
+        width: 80%;
     }
     #progress-bar {
         width: 1fr;

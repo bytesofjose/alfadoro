@@ -19,12 +19,13 @@ tests tick by hand.
 ## src/alfadoro/tui.py
 
 Textual `FullscreenTimer(total_sec, label, phase)`: one centered middle
-stack — title label, `BigClock` block-font clock (2x-scaled 5x7 glyphs,
-text updates only when the displayed second changes, colon blinks on
-even seconds), state line, keybinds line, `ProgressBar` at 4 Hz.
-No footer, no docked chrome: `Middle` + `Vertical(align: center top)`
-keeps the stack dead-center. `q`/`Esc` → `exit(1)`, natural finish →
-`exit(0)`. Textual repaints dirty widgets only — no full-screen clear.
+stack — title label, centered `BigClock` block-font clock (2x-scaled 5x7
+glyphs, text updates only when the displayed second changes, colon blinks
+on even seconds), state line, keybinds line, centered 60% `ProgressBar`
+at 4 Hz (`Center` wrappers do the centering — parent `align` does not move
+auto-width children). No footer, no docked chrome. `q`/`Esc` → `exit(1),
+natural finish → `exit(0)`. Textual repaints dirty widgets only — no
+full-screen clear.
 
 ## src/alfadoro/progress.py
 

@@ -4,7 +4,7 @@ import tempfile
 from pathlib import Path
 
 from alfadoro.progress import EXIT_EARLY, EXIT_WATCHED, ProgressScreen, decode_label
-from alfadoro.tui import render_big
+from alfadoro.tui import BigClock, render_big
 
 
 def encode(text):
@@ -119,15 +119,17 @@ def test_progress_layout_centers_log_and_bar():
 
     async def scenario(tmp):
         log = tmp / "plan.log"
-        log.write_text("TOTAL 2\n")
+        log.write_text("TOTAL 2\nOK Zm9v\n")
         app = ProgressScreen(str(log), "demo plan")
         async with app.run_test(size=(100, 30)) as pilot:
-            await pilot.pause(0.3)
+            await pilot.pause(0.5)
             log_widget = app.query_one("#progress-log", Log)
             bar = app.query_one("#progress-bar", ProgressBar)
-            assert log_widget.region == (15, log_widget.region.y, 70, 12)
-            assert bar.region.x == 15
-            assert bar.region.width == 70
+            clock = app.query_one("#progress-percent", BigClock)
+            assert (log_widget.region.x, log_widget.region.width) == (10, 80)
+            assert log_widget.region.height == 15
+            assert (bar.region.x, bar.region.width) == (10, 80)
+            assert clock.region.x == (100 - clock.region.width) // 2
             await pilot.press("q")
 
     with tempfile.TemporaryDirectory() as raw:

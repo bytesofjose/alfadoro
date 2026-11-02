@@ -77,3 +77,18 @@ def test_clock_widget_shows_big_digits():
             assert "space" in str(app.query_one("#timer-help").content)
 
     asyncio.run(scenario())
+
+
+def test_timer_screen_centers_clock_and_bar():
+    from textual.widgets import ProgressBar
+
+    async def scenario():
+        app = FullscreenTimer(1500, "demo")
+        async with app.run_test(size=(100, 30)) as pilot:
+            await pilot.pause(0.4)
+            clock = app.query_one("#timer-clock", BigClock)
+            bar = app.query_one("#timer-progress", ProgressBar)
+            assert clock.region.x == (100 - clock.region.width) // 2
+            assert (bar.region.x, bar.region.width) == (20, 60)
+
+    asyncio.run(scenario())
