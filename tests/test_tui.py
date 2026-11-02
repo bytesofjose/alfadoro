@@ -74,5 +74,6 @@ def test_clock_widget_shows_big_digits():
             clock = app.query_one("#timer-clock", BigClock)
             assert re.match(r"^\d\d:\d\d$", clock.shown)
             assert "██" in render_big(clock.shown, True)
+            assert "space" in str(app.query_one("#timer-help").content)
 
     asyncio.run(scenario())

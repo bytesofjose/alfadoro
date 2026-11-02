@@ -1,6 +1,6 @@
 from textual.app import App, ComposeResult
-from textual.containers import Center, Middle, Vertical
-from textual.widgets import Footer, Label, ProgressBar, Static
+from textual.containers import Middle, Vertical
+from textual.widgets import Label, ProgressBar, Static
 
 from .timer import Phase, PomodoroTimer
 
@@ -162,24 +162,29 @@ class BigClock(Static):
 
 class FullscreenTimer(App):
     CSS = """
+    #timer-stack {
+        width: 1fr;
+        align: center top;
+    }
     #timer-label {
-        dock: top;
-        height: 1;
         width: 1fr;
         text-align: center;
-        margin-top: 1;
     }
     #timer-clock {
         width: auto;
-    }
-    #timer-bottom {
-        dock: bottom;
-        height: 3;
-        align: center top;
+        margin: 1 0;
     }
     #timer-state {
         width: 1fr;
         text-align: center;
+    }
+    #timer-help {
+        width: 1fr;
+        text-align: center;
+    }
+    #timer-progress {
+        width: 1fr;
+        margin-top: 1;
     }
     """
 
@@ -197,14 +202,16 @@ class FullscreenTimer(App):
         self.timer = PomodoroTimer()
 
     def compose(self) -> ComposeResult:
-        yield Label("", id="timer-label")
-        yield Middle(Center(BigClock()))
-        yield Vertical(
-            Label("", id="timer-state"),
-            ProgressBar(total=100, show_eta=False, id="timer-progress"),
-            id="timer-bottom",
+        yield Middle(
+            Vertical(
+                Label("", id="timer-label"),
+                BigClock(),
+                Label("", id="timer-state"),
+                Label("q quit · Esc quit · space pause", id="timer-help"),
+                ProgressBar(total=100, show_eta=False, id="timer-progress"),
+                id="timer-stack",
+            )
         )
-        yield Footer()
 
     def on_mount(self):
         self.timer.start(self.startup_sec, self.startup_phase, self.startup_label)
