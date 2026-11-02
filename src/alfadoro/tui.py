@@ -165,14 +165,20 @@ class FullscreenTimer(App):
     #timer-label {
         dock: top;
         height: 1;
+        width: 1fr;
         text-align: center;
+        margin-top: 1;
+    }
+    #timer-clock {
+        width: auto;
     }
     #timer-bottom {
         dock: bottom;
         height: 3;
+        align: center top;
     }
     #timer-state {
-        height: 1;
+        width: 1fr;
         text-align: center;
     }
     """
