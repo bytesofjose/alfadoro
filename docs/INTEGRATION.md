@@ -34,7 +34,10 @@ Fullscreen blurred takeover on Hyprland (quickshell overlay: dim + big
 title, click/Esc dismisses, `--timeout 30` auto-dismisses, `0` stays),
 critical `notify-send` on other desktops, plain print when neither exists.
 `--wait` blocks until dismissed (overlay failure falls back to notify);
-default spawns detached so the next phase chains immediately.
+`--timeout 0` stays until dismissed; default spawns detached so the caller
+decides when to chain. tb passes `--wait --timeout 0` blocking, so its break
+starts only after the focus notice is dismissed, with the finish sound looped
+until then (quit/skip phases never ping, so they never loop).
 `ALFADORO_OVERLAY=1` forces the overlay, `=0` forces the fallback.
 tb pings it this way on every finished phase (`cinema_ping` in
 `~/projects/tb/bin/tb`).
