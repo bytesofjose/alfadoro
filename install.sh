@@ -32,7 +32,10 @@ chmod 755 "$BIN/alfadoro"
 
 mkdir -p "$CFG_ENV_DIR"
 if [ -f "$CFG_ENV" ]; then
-  echo "keep existing $CFG_ENV (tune ALFADORO_* there, see config/env.example)"
+  echo "alfadoro already installed — keep existing $CFG_ENV (tune ALFADORO_* there, see config/env.example)"
+elif [ ! -f "$REPO/config/env.example" ]; then
+  echo "error: $REPO/config/env.example is missing and no existing $CFG_ENV exists — cannot install" >&2
+  exit 1
 else
   cp "$REPO/config/env.example" "$CFG_ENV"
   chmod 600 "$CFG_ENV"
