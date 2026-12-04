@@ -1,5 +1,31 @@
 from dataclasses import dataclass
 from enum import Enum
+import json
+import os
+import time
+
+
+def state_path():
+    base = os.environ.get("XDG_CACHE_HOME", os.path.join(os.path.expanduser("~"), ".cache"))
+    return os.path.join(base, "alfadoro", "state.json")
+
+
+def dump_state(label, phase, remaining_sec, total_sec, ended):
+    try:
+        path = state_path()
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        payload = {
+            "label": label,
+            "phase": phase.value if isinstance(phase, Phase) else str(phase),
+            "remaining_sec": int(max(0.0, float(remaining_sec))),
+            "total_sec": float(total_sec),
+            "ended": ended,
+            "ts": int(time.time()),
+        }
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump(payload, handle)
+    except OSError:
+        pass
 
 
 class Phase(str, Enum):

@@ -4,7 +4,7 @@ from textual.widgets import Label, ProgressBar, Static
 
 from rich.text import Text
 
-from .timer import Phase, PomodoroTimer
+from .timer import Phase, PomodoroTimer, dump_state
 
 
 TICK_SEC = 0.25
@@ -181,6 +181,9 @@ class BigClock(Static):
 
 class FullscreenTimer(App):
     CSS = """
+    Screen {
+        background: #282a36;
+    }
     #timer-stack {
         width: 1fr;
         height: auto;
@@ -281,6 +284,13 @@ class FullscreenTimer(App):
         else:
             state.update("")
         if snapshot["phase"] == Phase.DONE.value:
+            dump_state(
+                self.timer.label,
+                Phase.DONE,
+                0.0,
+                self.timer.total_sec,
+                "finished",
+            )
             self.exit(return_code=EXIT_FINISHED)
 
     def action_toggle_pause(self):
@@ -291,9 +301,23 @@ class FullscreenTimer(App):
         self.on_tick()
 
     def action_skip_phase(self):
+        dump_state(
+            self.timer.label,
+            self.timer.phase,
+            self.timer.remaining_sec,
+            self.timer.total_sec,
+            "skipped",
+        )
         self.timer.quit()
         self.exit(return_code=EXIT_SKIPPED)
 
     def action_quit_timer(self):
+        dump_state(
+            self.timer.label,
+            self.timer.phase,
+            self.timer.remaining_sec,
+            self.timer.total_sec,
+            "quit",
+        )
         self.timer.quit()
         self.exit(return_code=EXIT_QUIT)

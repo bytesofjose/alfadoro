@@ -78,3 +78,22 @@ def test_elapsed_tracks_progress():
     timer.start(100, Phase.FOCUS)
     timer.advance(30)
     assert timer.elapsed_sec() == 30
+
+
+def test_dump_state_roundtrips_pause_aware_remaining(tmp_path, monkeypatch):
+    import json
+
+    from alfadoro.timer import dump_state, state_path
+
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
+    timer = PomodoroTimer()
+    timer.start(1500, Phase.FOCUS, "demo")
+    timer.advance(600)
+    timer.pause()
+    timer.advance(600)
+    dump_state(timer.label, timer.phase, timer.remaining_sec, timer.total_sec, "quit")
+    payload = json.loads(open(state_path()).read())
+    assert payload["label"] == "demo"
+    assert payload["phase"] == "focus"
+    assert payload["remaining_sec"] == 900
+    assert payload["ended"] == "quit"
