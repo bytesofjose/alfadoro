@@ -23,7 +23,8 @@ ALFADORO_FOCUS_MIN=50 alfadoro run --label sprint   # one-off override, .env unt
 
 ```sh
 ./install.sh --yes                      # non-interactive reinstall
-.venv/bin/python -m pytest              # 94% coverage, gate fails under 80%
+.venv/bin/python -m pip install pytest pytest-cov   # test deps (once per clone)
+.venv/bin/python -m pytest              # 99% coverage, gate fails under 80%
 ```
 
 `install.sh` creates `.venv`, installs the package editable, drops a shim at

@@ -16,5 +16,6 @@ Solo-maintainer project. Small, focused pull requests only.
 
 ```sh
 ./install.sh --yes
+.venv/bin/python -m pip install pytest pytest-cov
 .venv/bin/python -m pytest
 ```
