@@ -1,32 +1,59 @@
-# alfadoro — standalone pomodoro fullscreen timer
+# alfadoro — fullscreen Pomodoro timers for `tb`
 
-Textual fullscreen countdown driven entirely by CLI args — no daemon,
-no API, no state files. Workflows (like `tb`) shell out and branch on
-the exit code.
+CI: `.forgejo/workflows/ci.yaml` runs on PR and `main` (Python 3.12, coverage gate 80).
 
-```bash
-alfadoro run 25 --label "deep work"   # fullscreen: q/Esc quits, space pauses
-alfadoro progress --log plan.log --title "tb plan 7"   # fullscreen progress for batch jobs
+```sh
+alfadoro run 25 --label "deep work"   # q/Esc quits, space pauses
 ```
 
-Exit contract (so `tb` chains unchanged):
-finish the countdown → exit 0, quit early → exit 1, bad args → exit 2.
+`run` is the timer `tb` shells out to on every box. If the trigger line says
+`s`, a beep test runs at the end; otherwise the final seconds stay silent.
+`tb` reads the exit code: finish 0, quit 1, usage error 2, skip 3 (`-s`).
 
-Docs (also in `docs/`, rendered by Forgejo):
-
-| Page | Topics |
-|---|---|
-| [HOME](docs/HOME.md) | why, keys, tb wiring |
-| [PROGRESS](docs/PROGRESS.md) | batch-job progress screen protocol |
-| [INTEGRATION](docs/INTEGRATION.md) | args contract for other apps |
-| [CHEATSHEET](docs/CHEATSHEET.md) | CLI, test, install |
-| [CODE](docs/CODE.md) | modules, tests, conventions |
-
-Install (one step, idempotent):
-
-```bash
-./install.sh
+```sh
+alfadoro run 25 --label "deep work"   # focus block, exit 0 on finish
+alfadoro run --phase break --label rest  # break block (default 5m from .env)
+alfadoro progress --log plan.log --title "tb plan 7"  # batch-job screen
+alfadoro done --title "done" --message "box over"     # end-of-phase ping
+alfadoro --version
+ALFADORO_FOCUS_MIN=50 alfadoro run --label sprint   # one-off override, .env untouched
 ```
 
-Phase defaults live in `~/.config/alfadoro/.env` (never committed, see
-`config/env.example`): focus/break minutes. Explicit CLI args always win.
+## Install
+
+```sh
+./install.sh --yes                      # non-interactive reinstall
+.venv/bin/python -m pytest              # 94% coverage, gate fails under 80%
+```
+
+`install.sh` creates `.venv`, installs the package editable, drops a shim at
+`~/.local/bin/alfadoro`, seeds `~/.config/alfadoro/.env`, and adds a gitleaks
+hook. Re-running keeps your existing `.env`; a missing `config/env.example`
+with no existing `.env` fails loud instead of copying nothing.
+
+## Exit codes (`run`)
+
+- `0` finished the block
+- `1` quit (`q`/Esc)
+- `2` usage error (e.g. non-positive minutes)
+- `3` skipped phase (`s`)
+
+On finish, quit, or skip the timer writes its end state to
+`~/.cache/alfadoro/state.json` (label, phase, seconds left), which `pw-tui`
+reads for the cinema overlay.
+
+## Docs
+
+- `docs/HOME.md` — map + install + keybinding diagram
+- `docs/CHEATSHEET.md` — one-line recipes (q, space, s)
+- `docs/CODE.md` — module map + exit-code table
+- `docs/INTEGRATION.md` — `tb` wiring (`run`, `progress`, `cinema`)
+- `docs/TESTS.md` — 28 tests / 94% coverage map
+- `BACKLOG.md` — parked post-MVP ideas (out of scope)
+
+## Definition of done (MVP)
+
+The MVP ships when: tree clean, LICENSE plus community files present,
+install idempotent with loud failures, CI green on PR and main with coverage
+80 enforced, this README lets a stranger install and run, tag `v0.1.0` pushed
+to the public repo, fresh-clone install proven.
