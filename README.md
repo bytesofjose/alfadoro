@@ -50,7 +50,7 @@ reads for the cinema overlay.
 - `docs/CODE.md` — module map + exit-code table
 - `docs/INTEGRATION.md` — `tb` wiring (`run`, `progress`, `cinema`)
 - `docs/TESTS.md` — 28 tests / 94% coverage map
-- `BACKLOG.md` — parked post-MVP ideas (out of scope)
+- Backlog: [alfadoro backlog board](https://github.com/users/bytesofjose/projects/4) (source of truth, per-issue)
 
 ## Definition of done (MVP)
 
